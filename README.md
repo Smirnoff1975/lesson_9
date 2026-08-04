@@ -1,0 +1,128 @@
+# lesson_9
+ДЗ. Инициализация системы. Systemd
+
+# lesson_8
+Загрузка системы.
+
+# Домашнее задание
+Работа с загрузчиком.
+
+# Исполнитель
+Павел Смирнов
+
+# Цель
+научиться попадать в систему без пароля;
+устанавливать систему с LVM и переименовывать в VG;
+
+# Среда выполнения
+  VM VirtualBox 7.0.10, OS Ubuntu 24.04.03, srv1, 192.168.0.111, фс на LVM
+
+# Команды и описание действий
+
+# Протокол выполнения
+root@srv2:~# cat > /etc/default/watchlog.env
+# Configuration file for my watchlog service
+# Place it to /etc/default
+
+# File and word in that file that we will be monit
+WORD="ALERT"
+LOG=/var/log/watchlog.log
+root@srv2:~# cat /etc/default/watchlog.env
+# Configuration file for my watchlog service
+# Place it to /etc/default
+
+# File and word in that file that we will be monit
+WORD="ALERT"
+LOG=/var/log/watchlog.log
+root@srv2:~# cp /var/log/auth.log /var/log/watchlog.log
+root@srv2:~# vi /var/log/watchlog.log
+root@srv2:~# cat /var/log/watchlog.log|grep -i ALERT
+ALERT 2026-08-04T12:10:25.665186+00:00 srv2 sshd[2409]: pam_unix(sshd:session): session opened for user usr1(uid=1000) by usr1(uid=0)
+2026-08-04T12:14:12.389683+00:00 srv2 alert!!! sudo: pam_unix(sudo-i:session): session opened for user root(uid=0) by usr1(uid=1000)
+2026-08-04T12:35:02.044206+00:00 Alert srv2 CRON[3251]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+root@srv2:~# cat > /opt/watchlog.sh
+#!/bin/bash
+
+WORD=$1
+LOG=$2
+DATE=`date`
+
+if grep -i $WORD $LOG &> /dev/null
+then
+logger "$DATE: I found word, Master!"
+else
+exit 0
+fi
+root@srv2:~# cat /opt/watchlog.sh
+#!/bin/bash
+
+WORD=$1
+LOG=$2
+DATE=`date`
+
+if grep -i $WORD $LOG &> /dev/null
+then
+logger "$DATE: I found word, Master!"
+else
+exit 0
+fi
+root@srv2:~#
+root@srv2:~#
+root@srv2:~# chmod +x /opt/watchlog.sh
+root@srv2:~#
+root@srv2:~# cat > /etc/systemd/system/watchlog.service
+[Unit]
+Description=My watchlog service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/default/watchlog
+ExecStart=/opt/watchlog.sh $WORD $LOG
+root@srv2:~#
+root@srv2:~# cat > /etc/systemd/system/watchlog.timer
+[Unit]
+Description=Run watchlog script every 30 second
+
+[Timer]
+# Run every 30 second
+OnUnitActiveSec=30
+Unit=watchlog.service
+
+[Install]
+WantedBy=multi-user.target
+root@srv2:~#
+root@srv2:~# systemctl start watchlog.timer
+root@srv2:~# systemctl status watchlog.timer
+● watchlog.timer - Run watchlog script every 30 second
+     Loaded: loaded (/etc/systemd/system/watchlog.timer; disabled; preset: enab>
+     Active: active (elapsed) since Tue 2026-08-04 20:33:05 UTC; 12s ago
+    Trigger: n/a
+   Triggers: ● watchlog.service
+
+Aug 04 20:33:05 srv2 systemd[1]: Started watchlog.timer - Run watchlog script e>
+
+root@srv2:~# systemctl stop watchlog.timer
+root@srv2:~# vi /etc/sys
+sysctl.conf  sysctl.d/    sysstat/     systemd/
+root@srv2:~# vi /etc/systemd/system/watchlog.service
+root@srv2:~# systemctl start watchlog.timer
+root@srv2:~# tail -n 1000 /var/log/syslog  | grep word
+2026-08-04T17:04:45.039947+00:00 srv2 kernel: systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+2026-08-04T17:04:45.040189+00:00 srv2 kernel: audit: type=1400 audit(1785863079.695:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="1password" pid=1736 comm="apparmor_parser"
+2026-08-04T20:25:41.966205+00:00 srv2 root: : I found word, Master!
+2026-08-04T20:41:46.653393+00:00 srv2 root: Tue Aug  4 08:41:46 PM UTC 2026: I found word, Master!
+2026-08-04T21:06:27.376038+00:00 srv2 root: Tue Aug  4 09:06:27 PM UTC 2026: I found word, Master!
+2026-08-04T21:20:33.931289+00:00 srv2 root: Tue Aug  4 09:20:33 PM UTC 2026: I found word, Master!
+2026-08-04T21:21:43.935581+00:00 srv2 root: Tue Aug  4 09:21:43 PM UTC 2026: I found word, Master!
+2026-08-04T21:22:53.930934+00:00 srv2 root: Tue Aug  4 09:22:53 PM UTC 2026: I found word, Master!
+2026-08-04T21:24:03.992614+00:00 srv2 root: Tue Aug  4 09:24:03 PM UTC 2026: I found word, Master!
+2026-08-04T21:25:03.936361+00:00 srv2 root: Tue Aug  4 09:25:03 PM UTC 2026: I found word, Master!
+2026-08-04T21:26:03.933711+00:00 srv2 root: Tue Aug  4 09:26:03 PM UTC 2026: I found word, Master!
+2026-08-04T21:27:03.941150+00:00 srv2 root: Tue Aug  4 09:27:03 PM UTC 2026: I found word, Master!
+root@srv2:~# systemctl stop watchlog.timer
+root@srv2:~#
+
+
+
+
+
