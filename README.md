@@ -126,6 +126,7 @@ root@srv2:~#
 > этот кусок был доработан на следующий день, даты отличаются
 > причина странное поведение таймера при использовании OnUnitActiveSec=30 связка таймер+сервис не работала пока не перезапустил сервис вручную
 > В некоторых источниках прочитал, что OnUnitActiveSec это отложенный запуск после старта юнита, а для циклов лучше использовать OnCalendar
+> все заработало, хотя по времени срабатывания все так же криво.
 ``` 
 root@srv2:~#
 root@srv2:~#
@@ -150,8 +151,6 @@ Aug 05 21:05:07 srv2 root[6174]: Wed Aug  5 09:05:07 PM UTC 2026: I found word, 
 Aug 05 21:05:31 srv2 root[6188]: Wed Aug  5 09:05:31 PM UTC 2026: I found word, Master!
 Aug 05 21:06:24 srv2 root[6195]: Wed Aug  5 09:06:24 PM UTC 2026: I found word, Master!
 root@srv2:~# systemctl stop watchlog.timer
-root@srv2:~# сфе /etc/systemd/system/watchlog.timer
-сфе: command not found
 root@srv2:~# cat /etc/systemd/system/watchlog.timer
 [Unit]
 Description=Run watchlog script every 30 second
