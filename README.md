@@ -122,6 +122,34 @@ root@srv2:~# tail -n 1000 /var/log/syslog  | grep word
 2026-08-04T21:27:03.941150+00:00 srv2 root: Tue Aug  4 09:27:03 PM UTC 2026: I found word, Master!
 root@srv2:~# systemctl stop watchlog.timer
 root@srv2:~#
+
+> этот кусок был доработан на следующий день, даты отличаются
+
+root@srv2:~#
+root@srv2:~#
+root@srv2:~#
+root@srv2:~# systemctl stop watchlog.timer
+root@srv2:~# vi /etc/systemd/system/watchlog.timer
+root@srv2:~# systemctl daemon-reload
+root@srv2:~# systemctl start watchlog.timer
+root@srv2:~# systemctl status watchlog.timer
+● watchlog.timer - Run watchlog script every 30 second
+     Loaded: loaded (/etc/systemd/system/watchlog.timer; enabled; preset: enabled)
+     Active: active (waiting) since Wed 2026-08-05 21:03:04 UTC; 21s ago
+    Trigger: Wed 2026-08-05 21:03:30 UTC; 3s left
+   Triggers: ● watchlog.service
+
+Aug 05 21:03:04 srv2 systemd[1]: Started watchlog.timer - Run watchlog script every 30 second.
+root@srv2:~# journalctl --since "2026-08-05 21:03:04"|grep word
+Aug 05 21:03:04 srv2 root[6117]: Wed Aug  5 09:03:04 PM UTC 2026: I found word, Master!
+Aug 05 21:03:34 srv2 root[6124]: Wed Aug  5 09:03:34 PM UTC 2026: I found word, Master!
+Aug 05 21:04:06 srv2 root[6134]: Wed Aug  5 09:04:06 PM UTC 2026: I found word, Master!
+Aug 05 21:04:34 srv2 root[6152]: Wed Aug  5 09:04:34 PM UTC 2026: I found word, Master!
+Aug 05 21:05:07 srv2 root[6174]: Wed Aug  5 09:05:07 PM UTC 2026: I found word, Master!
+Aug 05 21:05:31 srv2 root[6188]: Wed Aug  5 09:05:31 PM UTC 2026: I found word, Master!
+Aug 05 21:06:24 srv2 root[6195]: Wed Aug  5 09:06:24 PM UTC 2026: I found word, Master!
+root@srv2:~#
+
 ``` 
 
 
