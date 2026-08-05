@@ -122,10 +122,11 @@ root@srv2:~# tail -n 1000 /var/log/syslog  | grep word
 2026-08-04T21:27:03.941150+00:00 srv2 root: Tue Aug  4 09:27:03 PM UTC 2026: I found word, Master!
 root@srv2:~# systemctl stop watchlog.timer
 root@srv2:~#
-
+``` 
 > этот кусок был доработан на следующий день, даты отличаются
-
-root@srv2:~#
+> причина странное поведение таймера при использовании OnUnitActiveSec=30 связка таймер+сервис не работала пока не перезапустил сервис вручную
+> В некоторых источниках прочитал, что OnUnitActiveSec это отложенный запуск после старта юнита, а для циклов лучше использовать OnCalendar
+``` 
 root@srv2:~#
 root@srv2:~#
 root@srv2:~# systemctl stop watchlog.timer
@@ -148,6 +149,22 @@ Aug 05 21:04:34 srv2 root[6152]: Wed Aug  5 09:04:34 PM UTC 2026: I found word, 
 Aug 05 21:05:07 srv2 root[6174]: Wed Aug  5 09:05:07 PM UTC 2026: I found word, Master!
 Aug 05 21:05:31 srv2 root[6188]: Wed Aug  5 09:05:31 PM UTC 2026: I found word, Master!
 Aug 05 21:06:24 srv2 root[6195]: Wed Aug  5 09:06:24 PM UTC 2026: I found word, Master!
+root@srv2:~# systemctl stop watchlog.timer
+root@srv2:~# сфе /etc/systemd/system/watchlog.timer
+сфе: command not found
+root@srv2:~# cat /etc/systemd/system/watchlog.timer
+[Unit]
+Description=Run watchlog script every 30 second
+
+[Timer]
+# Run every 30 second
+#OnUnitActiveSec=30
+OnCalendar=*:*:0,30
+Persistent=true
+Unit=watchlog.service
+
+[Install]
+WantedBy=multi-user.target
 root@srv2:~#
 
 ``` 
