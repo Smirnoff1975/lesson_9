@@ -324,7 +324,7 @@ root@srv2:/etc/nginx# nano nginx-second.conf
 ```
 root@srv2:/etc/nginx# vi /etc/systemd/system/nginx@.service
 ```
-> создаем описание нового сервиса-шаблона
+> создаем описание нового сервиса-шаблона, за основу берем оригинальный /usr/lib/systemd/system/nginx.service
 <img width="804" height="637" alt="image" src="https://github.com/user-attachments/assets/df4faea1-9354-430e-9e76-08295417dd1d" />
 
 ```
