@@ -26,8 +26,9 @@ root@srv2:~# cat > /etc/default/watchlog.env
 # File and word in that file that we will be monit
 WORD="ALERT"
 LOG=/var/log/watchlog.log
+```
 > создаем файл с необходимыми нам переменными для нового сервиса
-
+```
 root@srv2:~# cat /etc/default/watchlog.env
 > смотрим что все сохранилось
 root@srv2:~# cp /var/log/auth.log /var/log/watchlog.log
@@ -36,9 +37,9 @@ root@srv2:~# cat /var/log/watchlog.log|grep -i ALERT
 ALERT 2026-08-04T12:10:25.665186+00:00 srv2 sshd[2409]: pam_unix(sshd:session): session opened for user usr1(uid=1000) by usr1(uid=0)
 2026-08-04T12:14:12.389683+00:00 srv2 alert!!! sudo: pam_unix(sudo-i:session): session opened for user root(uid=0) by usr1(uid=1000)
 2026-08-04T12:35:02.044206+00:00 Alert srv2 CRON[3251]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
-
+```
 > готовим тестовый лог файл с внедренными словами ALERT
-
+```
 root@srv2:~# cat > /opt/watchlog.sh
 #!/bin/bash
 
@@ -66,15 +67,15 @@ else
 exit 0
 fi
 root@srv2:~#
-
+```
 > создаем bash скрипт, которому в качестве параметров передаются искомая строка и проверяемый лог файл, который будет сканироваться при
 > помощи grep, в случае нахождения фразы будет выполнена запись в syslog об этом.
-
+```
 root@srv2:~#
 root@srv2:~# chmod +x /opt/watchlog.sh
-
+```
 > устанавливаем атрибут выполнения для всех
-
+```
 root@srv2:~#
 root@srv2:~# cat > /etc/systemd/system/watchlog.service
 [Unit]
@@ -85,9 +86,9 @@ Type=oneshot
 EnvironmentFile=/etc/default/watchlog
 ExecStart=/opt/watchlog.sh $WORD $LOG
 root@srv2:~#
-
+```
 > создаем файл с описанием нового сервиса
-
+```
 root@srv2:~# cat > /etc/systemd/system/watchlog.timer
 [Unit]
 Description=Run watchlog script every 30 second
@@ -100,13 +101,13 @@ Unit=watchlog.service
 [Install]
 WantedBy=multi-user.target
 root@srv2:~#
-
+```
 > создаем юнит - таймер, который будет запускать наш сервис каждые 30 сек
-
+```
 root@srv2:~# systemctl start watchlog.timer
-
+```
 > запуск таймера и проверка его статуса
-
+```
 root@srv2:~# systemctl status watchlog.timer
 ● watchlog.timer - Run watchlog script every 30 second
      Loaded: loaded (/etc/systemd/system/watchlog.timer; disabled; preset: enab>
@@ -135,7 +136,9 @@ root@srv2:~# tail -n 1000 /var/log/syslog  | grep word
 2026-08-04T21:26:03.933711+00:00 srv2 root: Tue Aug  4 09:26:03 PM UTC 2026: I found word, Master!
 2026-08-04T21:27:03.941150+00:00 srv2 root: Tue Aug  4 09:27:03 PM UTC 2026: I found word, Master!
 root@srv2:~# systemctl stop watchlog.timer
+```
 > спустя некоторое время проверил новые записи в syslog и остановил watchlog.timer
+```
 root@srv2:~#
 ``` 
 > этот кусок был доработан на следующий день, даты отличаются
@@ -160,7 +163,9 @@ Unit=watchlog.service
 WantedBy=multi-user.target
 root@srv2:~# systemctl daemon-reload
 root@srv2:~# systemctl start watchlog.timer
+```
 > вносим правку с OnCalendar, на всякий случай перечитываем конфигурации сервисов и запускаем наш таймер
+```
 root@srv2:~# systemctl status watchlog.timer
 ● watchlog.timer - Run watchlog script every 30 second
      Loaded: loaded (/etc/systemd/system/watchlog.timer; enabled; preset: enabled)
@@ -178,18 +183,21 @@ Aug 05 21:05:07 srv2 root[6174]: Wed Aug  5 09:05:07 PM UTC 2026: I found word, 
 Aug 05 21:05:31 srv2 root[6188]: Wed Aug  5 09:05:31 PM UTC 2026: I found word, Master!
 Aug 05 21:06:24 srv2 root[6195]: Wed Aug  5 09:06:24 PM UTC 2026: I found word, Master!
 root@srv2:~# systemctl stop watchlog.timer
+```
 >  видим новые записи, останавливаем таймер
 
-``` 
 ## 2. Установить spawn-fcgi и создать unit-файл (spawn-fcgi.sevice) с помощью переделки init-скрипта (https://gist.github.com/cea2k/1318020).
-```
+
 > устанавливаем spawn-fcgi и необходимые ему пакеты
+```
 root@srv2:~# apt install spawn-fcgi php php-cgi php-cli \
  apache2 libapache2-mod-fcgid -y
 Reading package lists... Done
 Building dependency tree... Done
 Reading state information... Done
-.......
+```
+> ... сократил длинный вывод установки пакетов
+```
 Scanning processes...
 Scanning linux images...
 
@@ -204,8 +212,10 @@ No user sessions are running outdated binaries.
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
 root@srv2:~# systemctl stop nginx.service
 root@srv2:~# systemctl start apache2.service
-root@srv2:~# systemctl stop nginx.service
-root@srv2:~#
+```
+> для опыта не важно, но apache не хотел стартовать из-за nginx, остановил его и apache завелся
+> далее создаем папке для файла fcgi.conf, настройки сервиса и заполняем его
+```
 root@srv2:~# mkdir /etc/spawn-fcgi
 root@srv2:~# cat > /etc/spawn-fcgi/fcgi.conf
 # You must set some working options before the "spawn-fcgi" service will work.
@@ -215,7 +225,10 @@ root@srv2:~# cat > /etc/spawn-fcgi/fcgi.conf
 #
 # Example :
 SOCKET=/var/run/php-fcgi.sock
-OPTIONS="-u www-data -g www-data -s $SOCKET -S -M 0600 -C 32 -F 1 -- /usr/bin/ph                                   p-cgi"
+OPTIONS="-u www-data -g www-data -s $SOCKET -S -M 0600 -C 32 -F 1 -- /usr/bin/php-cgi"
+```
+> создаем описание нового сервиса spawn-fcgi.service
+```
 root@srv2:~# cat > /etc/systemd/system/spawn-fcgi.service
 [Unit]
 Description=Spawn-fcgi startup service by Otus
@@ -232,6 +245,9 @@ KillMode=process
 WantedBy=multi-user.target
 root@srv2:~#
 root@srv2:~#
+```
+> запускаем сервис и смотрим его статус
+```
 root@srv2:~# systemctl start spawn-fcgi
 root@srv2:~# systemctl status spawn-fcgi
 ● spawn-fcgi.service - Spawn-fcgi startup service by Otus
@@ -265,17 +281,16 @@ root@srv2:~#
 root@srv2:~#
 root@srv2:~# systemctl stop spawn-fcgi
 root@srv2:~# systemctl stop apache2.service
-
 ```
+> Работает! Останавливаем сервис.
+
 ## 3. Доработать unit-файл Nginx (nginx.service) для запуска нескольких инстансов сервера с разными конфигурационными файлами одновременно.
 ```
 root@srv2:/#
-root@srv2:/#
-root@srv2:/#
-root@srv2:/#
-root@srv2:/#
-root@srv2:/#
 root@srv2:/# cd /etc/nginx/
+```
+> переходим в папку с настройками nginx
+```
 root@srv2:/etc/nginx# ls
 conf.d          koi-win            nginx-first.conf   sites-enabled
 default.rez     mime.types         nginx-second.conf  snippets
@@ -288,25 +303,38 @@ root@srv2:/etc/nginx/sites-enabled# ls -l
 total 0
 lrwxrwxrwx 1 root root 34 Aug  9 15:32 default -> /etc/nginx/sites-available/default
 root@srv2:/etc/nginx/sites-enabled# rm default
+```
+> сразу отключаем (удаляем симлинк) настройки сервера по умолчанию /etc/nginx/sites-available/default иначе не запустится второй инстанс.
+```
 root@srv2:/etc/nginx/sites-enabled# cd ..
-root@srv2:/etc/nginx# rm nginx-first.conf nginx-second.conf
 root@srv2:/etc/nginx# cp nginx.conf nginx-first.conf
 root@srv2:/etc/nginx# cp nginx.conf nginx-second.conf
+```
+> c nginx.conf делаем копии конфиг-файлов для обоих инстансов
+```
 root@srv2:/etc/nginx# nano nginx-first.conf
 root@srv2:/etc/nginx# nano nginx-second.conf
+```
+> вносим правки: корректно оформляем секцию server, прописываем порты слушателя, корень и индекс (корень будет один, индекс файлы разные для наглядности)
+> первая конфигурация
+<img width="806" height="639" alt="image" src="https://github.com/user-attachments/assets/46c5d7aa-4659-4a53-b521-35b02fd637d0" />
+> вторая конфигурация
+<img width="799" height="638" alt="image" src="https://github.com/user-attachments/assets/9b1ce040-6446-47f3-8ebe-1c1da8f3965b" />
+
+```
 root@srv2:/etc/nginx# vi /etc/systemd/system/nginx@.service
+```
+> создаем описание нового сервиса-шаблона
+<img width="804" height="637" alt="image" src="https://github.com/user-attachments/assets/df4faea1-9354-430e-9e76-08295417dd1d" />
+
+```
 root@srv2:/etc/nginx# cd /var/www/html/
 root@srv2:/var/www/html# cp index.nginx-debian.html index9001.html
 root@srv2:/var/www/html# cp index.nginx-debian.html index9002.html
 root@srv2:/var/www/html# nano index9001.html
 root@srv2:/var/www/html# nano index9002.html
 ```
-> само описание сервиса-шаблона
-<img width="804" height="637" alt="image" src="https://github.com/user-attachments/assets/df4faea1-9354-430e-9e76-08295417dd1d" />
-> первая конфигурация
-<img width="806" height="639" alt="image" src="https://github.com/user-attachments/assets/46c5d7aa-4659-4a53-b521-35b02fd637d0" />
-> вторая конфигурация
-<img width="799" height="638" alt="image" src="https://github.com/user-attachments/assets/9b1ce040-6446-47f3-8ebe-1c1da8f3965b" />
+> index9001.html, index9002.html это копии заглушки nginx в заголовке которых добавил (PORT 9001) и (PORT 9002) соответственно
 
 ```
 root@srv2:/var/www/html#
@@ -316,6 +344,9 @@ root@srv2:/var/www/html#
 root@srv2:/var/www/html# systemctl start nginx@first.service
 root@srv2:/var/www/html# systemctl start nginx@second.service
 root@srv2:/var/www/html# systemctl status nginx@second.service
+```
+> запускаем первый сервис, затем второй и смотрим статус последнего
+```
 ● nginx@second.service - A high performance web server and a reverse proxy server
      Loaded: loaded (/etc/systemd/system/nginx@.service; disabled; preset: enabled)
      Active: active (running) since Sun 2026-08-09 16:24:47 UTC; 3min 3s ago
@@ -333,6 +364,10 @@ root@srv2:/var/www/html# systemctl status nginx@second.service
 
 Aug 09 16:24:47 srv2 systemd[1]: Starting nginx@second.service - A high performance web server and a re>
 Aug 09 16:24:47 srv2 systemd[1]: Started nginx@second.service - A high performance web server and a rev>
+
+```
+> Сервис работает! Посмотрим расклад по портам, слушаются 9001, 9002 как и задумано
+```
 root@srv2:/var/www/html# ss -tnulp | grep nginx
 tcp   LISTEN 0      511          0.0.0.0:9002       0.0.0.0:*    users:(("nginx",pid=5915,fd=5),("nginx",pid=5914,fd=5),("nginx",pid=5913,fd=5))
 tcp   LISTEN 0      511          0.0.0.0:9001       0.0.0.0:*    users:(("nginx",pid=5906,fd=5),("nginx",pid=5905,fd=5),("nginx",pid=5904,fd=5))
@@ -346,9 +381,14 @@ root@srv2:/var/www/html# ps afx | grep nginx
    5913 ?        Ss     0:00 nginx: master process /usr/sbin/nginx -c /etc/nginx/nginx-second.conf -g daemon on; master_process on;
    5914 ?        S      0:00  \_ nginx: worker process
    5915 ?        S      0:00  \_ nginx: worker process
-root@srv2:/var/www/html#
-
 ```
+> по процессам тоже красиво
+> с удаленного пк открываем по очереди 192.168.0.110:9001 и  192.168.0.110:9002 - открываются! с соответствующими надписями
+
+<img width="1400" height="374" alt="image" src="https://github.com/user-attachments/assets/8519f7c9-4a9b-4fdf-940f-57c2ed7d1f16" />
+<img width="1389" height="431" alt="image" src="https://github.com/user-attachments/assets/df4ac507-d5fa-4662-ad71-31992b4e3b22" />
+
+
 
 
 
